@@ -135,7 +135,7 @@ graph TD
     B --> D[Node.js path]
     E[test/runTest.ts] --> F[test/suite/extension.test.ts]
     F --> A
-    F --> G[@vscode/test-electron]
+    F --> G[vscode/test-electron]
     F --> H[mocha]
     F --> I[sinon]
 ```
