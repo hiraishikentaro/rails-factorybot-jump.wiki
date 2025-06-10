@@ -12,16 +12,24 @@ graph TB
         A --> D[ファイルシステムウォッチャー]
     end
 
-    subgraph "コアロジックレイヤー"
-        E[FactoryLinkProvider] --> F[キャッシュマネージャー]
-        E --> G[パターン検出器]
-        E --> H[リンク生成器]
+    subgraph "コアロジックレイヤー（v1.3.0で強化）"
+        E[FactoryLinkProvider] --> F[CacheManager]
+        E --> G[FactoryParser]
+        E --> H[ConfigurationManager]
+        E --> I[ErrorNotificationService]
+        E --> J[FileSearcher]
     end
 
     subgraph "データレイヤー"
-        I[ファクトリーキャッシュ]
-        J[トレイトキャッシュ]
-        K[ファイルキャッシュ]
+        K[ファクトリーキャッシュ]
+        L[トレイトキャッシュ]
+        M[ファイルキャッシュ]
+    end
+
+    subgraph "モデルレイヤー（v1.3.0で新規追加）"
+        N[Factory]
+        O[Location]
+        P[Trait]
     end
 
     subgraph "外部システム"
@@ -46,9 +54,12 @@ graph TB
 各コンポーネントが一つの明確な目的を持っています：
 
 - **拡張機能**: ライフサイクルと VSCode 統合
-- **プロバイダー**: ドキュメントリンク生成
-- **キャッシュマネージャー**: ファクトリー定義の保存と取得
-- **パターン検出器**: テキスト解析と正規表現マッチング
+- **プロバイダー**: ドキュメントリンク生成の統制
+- **CacheManager**: ファクトリー定義の保存と取得の専門管理
+- **FactoryParser**: Ruby ファクトリーファイルの解析
+- **ConfigurationManager**: 拡張機能設定の管理
+- **ErrorNotificationService**: エラーハンドリングとユーザー通知
+- **FileSearcher**: ファクトリーファイルの検索と監視
 
 ### 2. 関心の分離
 
@@ -57,6 +68,9 @@ graph TB
 - **プラットフォーム統合**（VSCode API）
 - **ビジネスロジック**（ファクトリー検出とナビゲーション）
 - **データ管理**（キャッシングとファイルシステム）
+- **データモデル**（Factory、Location、Trait）
+- **サービス層**（解析、キャッシュ、設定、エラーハンドリング）
+- **ユーティリティ層**（パス操作、正規表現パターン）
 
 ### 3. イベント駆動アーキテクチャ
 

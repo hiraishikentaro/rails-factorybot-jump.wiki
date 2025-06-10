@@ -29,6 +29,24 @@ Rails FactoryBot Jump follows a comprehensive testing strategy that emphasizes r
 - File system operation mocking
 - Call verification and behavior testing
 
+### Test Runner Architecture
+
+**Dual Test Runner System**:
+
+The extension implements separate test runners for different testing needs:
+
+**Unit Test Runner** (`src/test/runUnitTests.ts`):
+- Focused on isolated component testing
+- Fast execution without VSCode environment overhead
+- Comprehensive mocking of external dependencies
+- Suitable for TDD workflows
+
+**Integration Test Runner** (`src/test/runTest.ts`):
+- Full VSCode Extension Development Host environment
+- Real API interactions and file system operations
+- End-to-end workflow testing
+- Realistic user scenario simulation
+
 Source: [package.json#L78,L84,L88](https://github.com/hiraishikentaro/rails-factorybot-jump/blob/main/package.json#L78)
 
 ### Test Environment Configuration
@@ -66,10 +84,26 @@ Source: [src/test/runTest.ts](https://github.com/hiraishikentaro/rails-factorybo
 
 **Target Components**:
 
-- Factory detection regex patterns
-- Cache management operations
-- Configuration parsing logic
-- Link generation algorithms
+- **Models**: Factory, Location, and Trait data models
+- **Services**: CacheManager, FactoryParser, FileSearcher, ConfigurationManager, ErrorNotificationService
+- **Utils**: RegexPatterns, PathUtils
+- **Constants**: Default configuration values
+
+**Test Structure** (`src/test/unit/`):
+
+```
+unit/
+├── index.ts                 # Unit test suite configuration
+├── models/                  # Model unit tests
+│   ├── factory.test.ts
+│   ├── location.test.ts
+│   └── trait.test.ts
+├── services/                # Service unit tests
+│   ├── cacheManager.test.ts
+│   └── factoryParser.test.ts
+└── utils/                   # Utility unit tests
+    └── regexPatterns.test.ts
+```
 
 **Mocking Strategy**:
 
@@ -336,7 +370,8 @@ const mockConfiguration = {
 
 **Supported Versions**:
 
-- Node.js 18.x (current LTS)
+- Node.js 22.x (current testing version)
+- Node.js 18.x (minimum supported LTS)
 - Future Node.js versions (compatibility testing)
 
 **Version-Specific Testing**:
@@ -347,24 +382,44 @@ const mockConfiguration = {
 
 ### 3. Automated Test Execution
 
-**GitHub Actions Workflow**:
+**Separate GitHub Actions Workflows**:
 
+**Unit Test Workflow** (`.github/workflows/unit_test.yml`):
 ```yaml
 jobs:
-  test:
+  unit-test:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
       - run: npm ci
-      - run: xvfb-run -a npm test # Linux headless testing
+      - run: npm run test:unit
+```
+
+**Integration Test Workflow** (`.github/workflows/integration_test.yml`):
+```yaml
+jobs:
+  integration-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: xvfb-run -a npm run test:integration
         if: runner.os == 'Linux'
-      - run: npm test
+      - run: npm run test:integration
         if: runner.os != 'Linux'
 ```
 
@@ -376,13 +431,18 @@ jobs:
 
 ```
 test/
-├── runTest.ts              # Test runner entry point
-└── suite/
-    ├── index.ts            # Mocha configuration
-    ├── extension.test.ts   # Main test suite
-    ├── provider.test.ts    # Provider-specific tests
-    ├── cache.test.ts       # Cache management tests
-    └── fixtures/           # Test data files
+├── runTest.ts              # Integration test runner
+├── runUnitTests.ts         # Unit test runner
+├── suite/                  # Integration tests
+│   ├── index.ts           # Integration test configuration
+│   └── extension.test.ts  # Integration test cases
+├── unit/                   # Unit tests
+│   ├── index.ts           # Unit test configuration
+│   ├── models/            # Model unit tests
+│   ├── services/          # Service unit tests
+│   ├── utils/             # Utility unit tests
+│   └── unitTestsRunner.ts # Unit test execution logic
+└── fixtures/               # Test data files
 ```
 
 ### 2. Test Quality Metrics
@@ -395,10 +455,19 @@ test/
 
 **Quality Indicators**:
 
-- Test execution time under 30 seconds
+- Unit tests: under 10 seconds execution
+- Integration tests: under 30 seconds execution
 - Zero flaky tests
 - Clear test failure messages
 - Minimal test interdependencies
+
+**Test Execution Commands**:
+
+- `npm test` - Run integration tests (default)
+- `npm run test:unit` - Run unit tests only
+- `npm run test:integration` - Run integration tests only  
+- `npm run test:all` - Run both unit and integration tests
+- `npm run test:watch` - Run tests in watch mode
 
 ### 3. Regression Testing
 

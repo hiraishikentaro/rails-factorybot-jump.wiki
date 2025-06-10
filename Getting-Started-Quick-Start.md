@@ -51,14 +51,26 @@ RSpec.describe User do
     admin = create(:user, :admin)  # ← Both factory and trait are clickable
     expect(admin.admin?).to be_truthy
   end
+  
+  it "creates post with multiple traits" do
+    post = create(:post, :published, :featured)  # ← All traits are clickable
+    expect(post).to be_published
+    expect(post).to be_featured
+  end
 end
 ```
 
-### 3. Navigate to Factories
+### 3. Navigate to Factories and Traits
 
+**Jump to Factory Definition:**
 1. Hold `Cmd` (Mac) or `Ctrl` (Windows)
 2. Hover over a factory call (e.g., `:user`)
 3. Click the link to jump to the factory definition
+
+**Jump to Trait Definition:**
+1. Hold `Cmd` (Mac) or `Ctrl` (Windows)
+2. Hover over a trait (e.g., `:admin` in `create(:user, :admin)`)
+3. Click the link to jump directly to the trait definition within the factory
 
 ## Supported Factory Methods
 
@@ -116,12 +128,30 @@ FactoryBot.define do
     trait :admin do
       admin { true }
     end
+    
+    trait :verified do
+      verified_at { Time.current }
+    end
+  end
+  
+  factory :post do
+    title { "Sample Post" }
+    content { "Lorem ipsum..." }
+    
+    trait :published do
+      published_at { Time.current }
+    end
+    
+    trait :featured do
+      featured { true }
+    end
   end
 end
 ```
 
 2. Open a test file with factory calls
-3. Verify links appear when hovering over factory names
+3. Verify links appear when hovering over factory names and traits
+4. Test clicking on traits (e.g., `:admin`, `:published`) to jump to trait definitions
 
 ### Troubleshooting
 

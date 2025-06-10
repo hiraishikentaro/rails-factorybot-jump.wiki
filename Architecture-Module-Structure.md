@@ -8,16 +8,33 @@ The Rails FactoryBot Jump extension follows a modular architecture with clear se
 src/
 ├── extension.ts              # Extension entry point and lifecycle
 ├── providers/
-│   └── factoryLinkProvider.ts # Core business logic
-├── models/                   # Data models (future use)
-├── parsers/                  # Text parsing utilities (future use)
-├── services/                 # Business services (future use)
-├── utils/                    # Utility functions (future use)
+│   └── factoryLinkProvider.ts # Document link provider implementation
+├── models/                   # Data models
+│   ├── factory.ts           # Factory definition model
+│   ├── location.ts          # Location tracking model
+│   └── trait.ts             # Trait definition model
+├── services/                 # Business services
+│   ├── cacheManager.ts      # Multi-level cache management
+│   ├── configurationManager.ts # Configuration handling
+│   ├── errorNotificationService.ts # Error handling and notifications
+│   ├── factoryParser.ts     # Factory file parsing logic
+│   └── fileSearcher.ts      # File discovery and watching
+├── utils/                    # Utility functions
+│   ├── pathUtils.ts         # Path manipulation utilities
+│   └── regexPatterns.ts     # Regex pattern definitions
+├── constants/
+│   └── defaults.ts          # Default configuration values
 └── test/
-    ├── runTest.ts           # Test runner configuration
-    └── suite/
-        ├── index.ts         # Test suite setup
-        └── extension.test.ts # Main test suite
+    ├── runTest.ts           # Integration test runner
+    ├── runUnitTests.ts      # Unit test runner
+    ├── suite/
+    │   ├── index.ts         # Integration test setup
+    │   └── extension.test.ts # Integration test cases
+    └── unit/
+        ├── index.ts         # Unit test setup
+        ├── models/          # Model unit tests
+        ├── services/        # Service unit tests
+        └── utils/           # Utility unit tests
 ```
 
 ## Core Modules
@@ -131,13 +148,25 @@ Source: [src/providers/factoryLinkProvider.ts](https://github.com/hiraishikentar
 graph TD
     A[extension.ts] --> B[providers/factoryLinkProvider.ts]
     A --> C[vscode API]
-    B --> C
-    B --> D[Node.js path]
-    E[test/runTest.ts] --> F[test/suite/extension.test.ts]
-    F --> A
-    F --> G[vscode/test-electron]
-    F --> H[mocha]
-    F --> I[sinon]
+    B --> D[services/cacheManager.ts]
+    B --> E[services/factoryParser.ts]
+    B --> F[services/fileSearcher.ts]
+    B --> G[services/configurationManager.ts]
+    B --> H[services/errorNotificationService.ts]
+    D --> I[models/factory.ts]
+    D --> J[models/trait.ts]
+    D --> K[models/location.ts]
+    E --> I
+    E --> J
+    E --> L[utils/regexPatterns.ts]
+    F --> M[utils/pathUtils.ts]
+    G --> N[constants/defaults.ts]
+    O[test/runTest.ts] --> P[test/suite/extension.test.ts]
+    Q[test/runUnitTests.ts] --> R[test/unit/**/*.test.ts]
+    P --> A
+    P --> S[vscode/test-electron]
+    P --> T[mocha]
+    R --> U[sinon]
 ```
 
 ### External Dependencies
@@ -402,17 +431,22 @@ graph TB
 
 ## Module Extension Points
 
-### Future Module Additions
+### Implemented Module Structure
 
-**Planned Module Structure**:
+**Current Architecture**:
+
+The extension has evolved from a simple two-file structure to a comprehensive service-oriented architecture:
+
+- **Models Layer**: Data models with proper encapsulation and type safety
+- **Services Layer**: Business logic separation with dedicated services for caching, parsing, configuration, and error handling
+- **Utils Layer**: Shared utilities for common operations
+- **Constants Layer**: Centralized configuration defaults
+
+**Future Expansion Possibilities**:
 
 ```
 src/
-├── models/           # Data models for complex factory structures
-├── parsers/          # Advanced Ruby parsing utilities
-├── services/         # Business logic services
-├── utils/            # Shared utility functions
-└── language-support/ # Multi-language support modules
+└── language-support/ # Multi-language support modules (planned)
 ```
 
 ### Extension Strategies

@@ -66,10 +66,12 @@ async function main() {
 
 **ターゲットコンポーネント**:
 
-- ファクトリー検出正規表現パターン
-- キャッシュ管理操作
-- 設定解析ロジック
+- ファクトリー検出正規表現パターン（`src/utils/regexPatterns.ts`）
+- キャッシュ管理操作（`src/services/cacheManager.ts`）
+- 設定解析ロジック（`src/services/configurationManager.ts`）
 - リンク生成アルゴリズム
+- データモデル（`src/models/factory.ts`, `location.ts`, `trait.ts`）
+- ファクトリーパーサー（`src/services/factoryParser.ts`）
 
 **モック戦略**:
 
@@ -240,10 +242,7 @@ suite("パフォーマンス", () => {
     const startTime = Date.now();
     await provider.initializeFactoryFiles();
     const duration = Date.now() - startTime;
-    assert.ok(
-      duration < 5000,
-      "初期化は5秒以内に完了すべき"
-    );
+    assert.ok(duration < 5000, "初期化は5秒以内に完了すべき");
   });
 
   test("大きなドキュメントのリンクを効率的に提供", () => {

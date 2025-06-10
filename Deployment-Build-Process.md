@@ -48,7 +48,11 @@ Source: [tsconfig.json](https://github.com/hiraishi/rails-factorybot-jump/blob/m
     "watch": "tsc -watch -p ./",
     "pretest": "npm run compile && npm run lint",
     "lint": "eslint src --ext ts",
-    "test": "node ./out/test/runTest.js"
+    "test": "node ./out/test/runTest.js",
+    "test:unit": "node ./out/test/runUnitTests.js",
+    "test:integration": "node ./out/test/runTest.js",
+    "test:all": "npm run test:unit && npm run test:integration",
+    "test:watch": "npm run test -- --watch"
   }
 }
 ```
@@ -60,7 +64,11 @@ Source: [tsconfig.json](https://github.com/hiraishi/rails-factorybot-jump/blob/m
 - `watch`: Development mode with file watching
 - `pretest`: Pre-test preparation (compile + lint)
 - `lint`: Code quality checking
-- `test`: Test execution
+- `test`: Integration test execution (default)
+- `test:unit`: Unit test execution only
+- `test:integration`: Integration test execution only
+- `test:all`: Run both unit and integration tests
+- `test:watch`: Test execution in watch mode
 
 Source: [package.json#L68-L76](https://github.com/hiraishi/rails-factorybot-jump/blob/main/package.json#L68-L76)
 
@@ -165,14 +173,33 @@ out/
 ├── providers/
 │   ├── factoryLinkProvider.js    # Core provider implementation
 │   └── factoryLinkProvider.js.map
+├── models/                   # Data models
+│   ├── factory.js
+│   ├── location.js
+│   └── trait.js
+├── services/                 # Business services
+│   ├── cacheManager.js
+│   ├── configurationManager.js
+│   ├── errorNotificationService.js
+│   ├── factoryParser.js
+│   └── fileSearcher.js
+├── utils/                    # Utility functions
+│   ├── pathUtils.js
+│   └── regexPatterns.js
+├── constants/
+│   └── defaults.js
 └── test/
-    ├── runTest.js           # Test runner
-    ├── runTest.js.map
-    └── suite/
-        ├── extension.test.js     # Test cases
-        ├── extension.test.js.map
-        └── index.js         # Test suite configuration
-        └── index.js.map
+    ├── runTest.js           # Integration test runner
+    ├── runUnitTests.js      # Unit test runner
+    ├── suite/               # Integration tests
+    │   ├── extension.test.js
+    │   └── index.js
+    └── unit/                # Unit tests
+        ├── index.js
+        ├── models/
+        ├── services/
+        ├── utils/
+        └── unitTestsRunner.js
 ```
 
 ### 2. Source Map Support
@@ -263,25 +290,29 @@ ls -lh *.vsix
 
 **CI Build Configuration** (`.github/workflows/ci.yml`):
 
+**Separate CI Workflows**:
+
+**Unit Test Workflow** (`.github/workflows/unit_test.yml`):
 ```yaml
-name: CI
+name: Unit Tests
 
 on: [push, pull_request]
 
 jobs:
-  test:
+  unit-test:
     strategy:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        node-version: [18.x]
+        node-version: [22.x]
 
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
           cache: "npm"
@@ -295,14 +326,47 @@ jobs:
       - name: Run linting
         run: npm run lint
 
-      - name: Run tests
-        run: npm test
-        if: runner.os == 'Linux'
-        env:
-          DISPLAY: ":99"
+      - name: Run unit tests
+        run: npm run test:unit
+```
 
-      - name: Run tests (non-Linux)
-        run: npm test
+**Integration Test Workflow** (`.github/workflows/integration_test.yml`):
+```yaml
+name: Integration Tests
+
+on: [push, pull_request]
+
+jobs:
+  integration-test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: [22.x]
+
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compile TypeScript
+        run: npm run compile
+
+      - name: Run integration tests (Linux)
+        run: xvfb-run -a npm run test:integration
+        if: runner.os == 'Linux'
+
+      - name: Run integration tests (non-Linux)
+        run: npm run test:integration
         if: runner.os != 'Linux'
 ```
 
@@ -311,15 +375,20 @@ jobs:
 **CI Build Outputs**:
 
 - Compiled JavaScript in `out/` directory
-- Test results and coverage reports
+- Separate unit and integration test results
 - Linting results
 - Cross-platform compatibility verification
+- Performance metrics for different test types
 
 **Build Status Verification**:
 
 ```bash
 # Check build status locally before pushing
-npm run pretest && npm test
+npm run pretest && npm run test:all
+
+# Run specific test types
+npm run test:unit     # Fast unit tests
+npm run test:integration  # Full integration tests
 
 # Verify cross-platform compatibility
 # Test on Windows, macOS, and Linux if possible

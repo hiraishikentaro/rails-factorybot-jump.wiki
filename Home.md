@@ -64,7 +64,7 @@ Rails FactoryBot Jump is a VSCode extension that provides intelligent navigation
 
 ## Current Version
 
-**Version**: 1.2.0
+**Version**: 1.3.0
 
 **Languages**: TypeScript
 

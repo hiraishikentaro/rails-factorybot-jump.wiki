@@ -7,17 +7,41 @@ Rails FactoryBot Jump 拡張機能は、明確な責任分離と明確に定義�
 ```
 src/
 ├── extension.ts              # 拡張機能エントリポイントとライフサイクル
+├── constants/
+│   └── defaults.ts          # デフォルト設定値
 ├── providers/
 │   └── factoryLinkProvider.ts # コアビジネスロジック
-├── models/                   # データモデル（将来使用）
-├── parsers/                  # テキスト解析ユーティリティ（将来使用）
-├── services/                 # ビジネスサービス（将来使用）
-├── utils/                    # ユーティリティ関数（将来使用）
+├── models/                   # データモデル（v1.3.0で追加）
+│   ├── factory.ts           # ファクトリー定義モデル
+│   ├── location.ts          # ロケーション情報モデル
+│   └── trait.ts             # トレイト定義モデル
+├── services/                 # ビジネスサービス（v1.3.0で追加）
+│   ├── cacheManager.ts      # キャッシュ管理サービス
+│   ├── configurationManager.ts # 設定管理サービス
+│   ├── errorNotificationService.ts # エラー通知サービス
+│   ├── factoryParser.ts     # ファクトリー解析サービス
+│   └── fileSearcher.ts      # ファイル検索サービス
+├── utils/                    # ユーティリティ関数（v1.3.0で追加）
+│   ├── pathUtils.ts         # パス操作ユーティリティ
+│   └── regexPatterns.ts     # 正規表現パターン
 └── test/
     ├── runTest.ts           # テストランナー設定
-    └── suite/
-        ├── index.ts         # テストスイート設定
-        └── extension.test.ts # メインテストスイート
+    ├── runUnitTests.ts      # ユニットテストランナー（v1.3.0で追加）
+    ├── suite/               # 統合テスト
+    │   ├── index.ts         # テストスイート設定
+    │   └── extension.test.ts # メイン統合テストスイート
+    └── unit/                # ユニットテスト（v1.3.0で追加）
+        ├── index.ts         # ユニットテスト設定
+        ├── models/          # モデルテスト
+        │   ├── factory.test.ts
+        │   ├── location.test.ts
+        │   └── trait.test.ts
+        ├── services/        # サービステスト
+        │   ├── cacheManager.test.ts
+        │   └── factoryParser.test.ts
+        ├── utils/           # ユーティリティテスト
+        │   └── regexPatterns.test.ts
+        └── unitTestsRunner.ts # ユニットテスト実行ランナー
 ```
 
 ## コアモジュール
@@ -404,16 +428,19 @@ graph TB
 
 ### 将来のモジュール追加
 
-**計画されたモジュール構造**:
+**追加予定のモジュール構造**:
 
 ```
 src/
-├── models/           # 複雑なファクトリ構造のデータモデル
-├── parsers/          # 高度なRuby解析ユーティリティ
-├── services/         # ビジネスロジックサービス
-├── utils/            # 共有ユーティリティ関数
-└── language-support/ # 多言語サポートモジュール
+├── parsers/          # 高度なRuby解析ユーティリティ（将来計画）
+└── language-support/ # 多言語サポートモジュール（将来計画）
 ```
+
+**v1.3.0で実装されたモジュール**:
+
+- `models/` - ファクトリー、ロケーション、トレイトのデータモデル
+- `services/` - 各種ビジネスロジックサービス
+- `utils/` - 共有ユーティリティ関数
 
 ### 拡張戦略
 
